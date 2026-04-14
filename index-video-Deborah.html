@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa de Condomínio com 5 Quartos — Pronta para Morar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+      background-color: #FAFAF8;
+      color: #2D1A0F;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; letter-spacing: -0.03em; }
+
+    .shadow-brand-sm {
+      box-shadow: 0 1px 2px rgba(124,82,48,0.05), 0 2px 8px rgba(124,82,48,0.08);
+    }
+
+    /* ── Nav links ── */
+    .nav-link {
+      position: relative; color: #5A3A1F; font-size: 0.875rem; font-weight: 500; text-decoration: none; padding-bottom: 2px;
+    }
+    .nav-link::after {
+      content:''; position:absolute; bottom:-2px; left:0; width:0; height:1.5px; background:#7C5230;
+      transition: width 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .nav-link:hover { color:#7C5230; }
+    .nav-link:hover::after { width:100%; }
+    .nav-link:focus-visible { outline:2px solid #7C5230; outline-offset:3px; border-radius:2px; }
+
+    /* ── CTA button ── */
+    .btn-primary {
+      display:inline-block; background:#7C5230; color:#fff; padding:0.5rem 1.25rem; border-radius:0.375rem;
+      font-weight:600; font-size:0.875rem; text-decoration:none; border:none; cursor:pointer;
+      font-family:'Inter',sans-serif; box-shadow:0 2px 8px rgba(124,82,48,0.3);
+      transition: background 0.2s ease, transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { background:#5A3A1F; transform:translateY(-1px); box-shadow:0 4px 16px rgba(124,82,48,0.38); }
+    .btn-primary:active { transform:translateY(0); }
+    .btn-primary:focus-visible { outline:2px solid #7C5230; outline-offset:3px; }
+
+    /* ── Spec card ── */
+    .spec-card {
+      display:flex; flex-direction:column; align-items:center; gap:0.3rem; padding:0.875rem 0.5rem;
+      border:1px solid #EAD9CB; border-radius:0.5rem; background:#FEFCFA; text-align:center;
+      box-shadow:0 1px 3px rgba(124,82,48,0.06);
+    }
+    .spec-val { font-weight:700; font-size:0.95rem; color:#1E0F06; font-family:'Inter',sans-serif; }
+    .spec-lbl { font-size:0.65rem; color:#9A7860; text-transform:uppercase; letter-spacing:0.06em; }
+
+    /* ── Hamburger ── */
+    .hamburger-btn {
+      display:none; background:none; border:none; cursor:pointer; padding:0.25rem; color:#7C5230; transition:opacity 0.2s ease;
+    }
+    .hamburger-btn:hover { opacity:0.7; }
+    .hamburger-btn:focus-visible { outline:2px solid #7C5230; outline-offset:3px; border-radius:4px; }
+
+    #mobile-menu { display:none; }
+    #mobile-menu.open { display:flex; }
+
+    /* ── Share button ── */
+    .btn-share {
+      display:inline-flex; align-items:center; gap:0.3rem; color:#7C5230; background:none; border:none;
+      cursor:pointer; font-size:0.8rem; font-family:'Inter',sans-serif; padding:0; transition:color 0.2s ease;
+    }
+    .btn-share:hover { color:#5A3A1F; }
+    .btn-share:focus-visible { outline:2px solid #7C5230; outline-offset:3px; border-radius:2px; }
+
+    /* ── Video wrap ── */
+    .video-wrap {
+      position:relative; padding-bottom:56.25%; border-radius:0.75rem; overflow:hidden;
+      background:#1A1008;
+      box-shadow: 0 4px 24px rgba(124,82,48,0.14), 0 1px 6px rgba(124,82,48,0.08);
+    }
+    .video-wrap iframe {
+      position:absolute; top:0; left:0; width:100%; height:100%; border:0;
+    }
+    /* Remove overflow:hidden no mobile para não bloquear fullscreen nativo */
+    @media (max-width:900px) {
+      .video-wrap { overflow:visible; }
+      .video-wrap iframe { border-radius:0.5rem; }
+    }
+
+    /* ── Responsive ── */
+    /* Mobile CTA bar */
+    #mobile-cta-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 990;
+      background: #fff;
+      border-top: 1px solid #EDE0D4;
+      box-shadow: 0 -2px 16px rgba(124,82,48,0.12);
+      padding: 0.75rem 1rem;
+      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    #mobile-cta-bar .mob-price {
+      flex: 0 0 auto;
+      line-height: 1.2;
+    }
+
+    #mobile-cta-bar .mob-price-label {
+      font-size: 0.6rem; color: #9A7860; text-transform: uppercase;
+      letter-spacing: 0.07em; font-family: 'Inter', sans-serif; font-weight: 600;
+    }
+
+    #mobile-cta-bar .mob-price-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; font-weight: 700; color: #1A0F06;
+      letter-spacing: -0.02em; white-space: nowrap;
+    }
+
+    #mobile-cta-bar .mob-wa-btn {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: #25D366; color: #fff; text-decoration: none;
+      padding: 0.7rem 1rem; border-radius: 0.5rem;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(37,211,102,0.3);
+      transition: background 0.2s ease, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    #mobile-cta-bar .mob-wa-btn:hover { background: #1EBE5A; transform: translateY(-1px); }
+    #mobile-cta-bar .mob-wa-btn:active { transform: translateY(0); }
+    #mobile-cta-bar .mob-wa-btn:focus-visible { outline: 2px solid #25D366; outline-offset: 3px; }
+
+    @media (max-width:900px) {
+      .desktop-nav { display:none !important; }
+      .hamburger-btn { display:flex !important; }
+      .specs-grid { grid-template-columns:repeat(3,1fr) !important; }
+      h1 { font-size:1.5rem !important; }
+      .features-list { grid-template-columns:1fr 1fr !important; }
+      .diff-grid { grid-template-columns:repeat(2,1fr) !important; }
+      .main-grid { grid-template-columns:1fr !important; }
+      aside { position:static !important; }
+      /* Show mobile CTA bar, hide floating bubble */
+      #mobile-cta-bar { display:flex !important; }
+      #wa-float { display:none !important; }
+      /* Prevent content hiding behind bar */
+      footer { margin-bottom: 72px; }
+    }
+
+    @media (max-width:480px) {
+      .specs-grid { grid-template-columns:repeat(2,1fr) !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       NAVBAR
+  ══════════════════════════════════════ -->
+  <nav style="background:#FEFCFA; border-bottom:1px solid #EDE0D4; position:sticky; top:0; z-index:50;" class="shadow-brand-sm">
+    <div style="max-width:1100px; margin:0 auto; padding:0 1.5rem;">
+      <div style="display:flex; align-items:center; justify-content:space-between; height:64px;">
+
+        <a href="#" style="text-decoration:none;">
+          <span style="font-family:'Playfair Display',serif; font-size:1.35rem; font-weight:700; color:#7C5230; letter-spacing:-0.03em;">Casa G14</span>
+        </a>
+
+        <div class="desktop-nav" style="display:flex; gap:2rem; align-items:center;">
+          <a href="#fotos" class="nav-link">Vídeo</a>
+          <a href="#caracteristicas" class="nav-link">Características</a>
+          <a href="#sobre" class="nav-link">Sobre o Imóvel</a>
+          <a href="#diferenciais" class="nav-link">Diferenciais</a>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <button class="hamburger-btn" id="hamburger" aria-label="Abrir menu" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" style="flex-direction:column; padding:1rem 1.5rem 1.5rem; gap:1rem; border-top:1px solid #EDE0D4; background:#FEFCFA;">
+      <a href="#fotos" class="nav-link">Vídeo</a>
+      <a href="#caracteristicas" class="nav-link">Características</a>
+      <a href="#sobre" class="nav-link">Sobre o Imóvel</a>
+      <a href="#diferenciais" class="nav-link">Diferenciais</a>
+    </div>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════
+       VIDEO
+  ══════════════════════════════════════ -->
+  <section id="fotos" style="max-width:1100px; margin:0 auto; padding:1.5rem 1.5rem 0;">
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/IPJLVd6JUwE"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen
+        webkitallowfullscreen
+        mozallowfullscreen
+        loading="lazy"
+        title="Casa G14 — Vídeo"
+      ></iframe>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       DIFERENCIAIS (full-width, after photos)
+  ══════════════════════════════════════ -->
+  <section id="diferenciais" style="max-width:1100px; margin:0 auto; padding:1.75rem 1.5rem 0;">
+
+    <h2 style="font-family:'Inter',sans-serif; font-size:0.68rem; font-weight:700; color:#7C5230; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:1.25rem; display:flex; align-items:center; gap:0.6rem;">
+      <span style="display:inline-block; width:3px; height:1rem; background:#7C5230; border-radius:2px;"></span>
+      DIFERENCIAIS
+    </h2>
+
+    <!-- Solar energy callout -->
+    <div style="display:flex; gap:1.25rem; align-items:flex-start; padding:1.25rem 1.375rem; background:linear-gradient(135deg,#FFFBF0 0%,#FFF7E6 100%); border:1.5px solid #F0D080; border-radius:0.75rem; box-shadow:0 2px 12px rgba(200,160,40,0.10); margin-bottom:1.25rem;">
+      <div style="flex-shrink:0; width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#F5A623 0%,#F8C843 100%); display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(245,166,35,0.35);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </div>
+      <div style="flex:1;">
+        <p style="font-family:'Inter',sans-serif; font-size:0.8rem; font-weight:700; color:#92620A; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:0.25rem;">Energia Solar Fotovoltaica</p>
+        <p style="font-size:0.875rem; color:#5C3D08; line-height:1.65; margin-bottom:0.75rem;">
+          A casa conta com sistema de energia solar instalado, proporcionando economia significativa na conta de luz e maior independência energética — diferencial sustentável e valorizado no mercado imobiliário.
+        </p>
+        <div style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.45rem 0.875rem; background:rgba(245,166,35,0.14); border-radius:0.375rem; border:1px solid rgba(245,166,35,0.35);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#92620A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="9" width="16" height="10" rx="2"/>
+            <path d="M5 9V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>
+            <path d="M17 12h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/>
+            <line x1="7" y1="14" x2="9" y2="14"/>
+          </svg>
+          <span style="font-size:0.8rem; font-weight:600; color:#92620A; font-family:'Inter',sans-serif;">Ponto de recarga para veículo elétrico incluso</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features grid (4 cols full-width) -->
+    <ul style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.6rem; list-style:none; padding:0; margin:0;" class="diff-grid">
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Piscina</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Espaço Gourmet</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Churrasqueira</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Jardim Interno</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Varanda Privativa</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Closet na Master</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Armários Planejados</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Árvores Frutíferas</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Acesso à Praia</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Portaria com Biometria</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Garagem Coberta (2×)</li>
+      <li style="display:flex; align-items:center; gap:0.5rem; font-size:0.875rem; color:#3D2B1A; padding:0.5rem 0.75rem; background:#FEFCFA; border:1px solid #EAD9CB; border-radius:0.375rem;"><span style="color:#C28A5B; font-size:0.7rem; flex-shrink:0;">✦</span> Parque Infantil</li>
+    </ul>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════ -->
+  <main style="max-width:1100px; margin:0 auto; padding:2rem 1.5rem 4rem;">
+    <div class="main-grid" style="display:grid; grid-template-columns:1fr 340px; gap:2.5rem; align-items:start;">
+    <div><!-- left col start -->
+
+    <!-- Breadcrumb -->
+    <nav style="display:flex; align-items:center; gap:0.45rem; margin-bottom:1.25rem; font-size:0.78rem; flex-wrap:wrap;">
+      <span style="background:#7C5230; color:#fff; padding:0.15rem 0.55rem; border-radius:0.25rem; font-weight:700; font-size:0.65rem; letter-spacing:0.06em; text-transform:uppercase; font-family:'Inter',sans-serif;">CASA</span>
+      <span style="color:#C28A5B; font-size:0.9rem;">›</span>
+      <span style="color:#9A7860;">Residencial</span>
+      <span style="color:#C28A5B; font-size:0.9rem;">›</span>
+      <span style="color:#9A7860;">Casa de Condomínio</span>
+      <span style="color:#C28A5B; font-size:0.9rem;">›</span>
+      <span style="color:#5A3A1F; font-weight:500;">Bahia</span>
+    </nav>
+
+    <!-- Title -->
+    <h1 style="font-size:1.9rem; font-weight:700; color:#1E0F06; line-height:1.2; margin-bottom:0.4rem;">
+      Casa de Condomínio com 5 Quartos — Pronta para Morar
+    </h1>
+    <p style="font-size:0.9rem; color:#9A7860; font-family:'Inter',sans-serif; margin-bottom:0.875rem;">
+      Condomínio Fechado — Bahia
+    </p>
+
+    <!-- ID + Share -->
+    <div style="display:flex; align-items:center; gap:1.25rem; margin-bottom:1.75rem; color:#9A7860; font-size:0.8rem; font-family:'Inter',sans-serif;">
+      <span>ID-G14-001</span>
+      <button class="btn-share" id="shareBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        Compartilhar
+      </button>
+    </div>
+
+    <!-- Specs -->
+    <div id="caracteristicas" class="specs-grid" style="display:grid; grid-template-columns:repeat(5,1fr); gap:0.75rem; margin-bottom:2.25rem;">
+
+      <div class="spec-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5230" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="1"/>
+          <path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+        </svg>
+        <span class="spec-val">483 m²</span>
+        <span class="spec-lbl">Área Total</span>
+      </div>
+
+      <div class="spec-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5230" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span class="spec-val">253 m²</span>
+        <span class="spec-lbl">Construída</span>
+      </div>
+
+      <div class="spec-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5230" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 9h20v11H2zM2 9V5a2 2 0 0 1 2-2h2M22 9V5a2 2 0 0 0-2-2h-2M6 9V5M18 9V5"/>
+        </svg>
+        <span class="spec-val">5</span>
+        <span class="spec-lbl">Quartos</span>
+      </div>
+
+      <div class="spec-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5230" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h16v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4z"/>
+          <path d="M4 12V7a2 2 0 0 1 2-2h1"/>
+          <path d="M20 19l2 2"/>
+        </svg>
+        <span class="spec-val">6</span>
+        <span class="spec-lbl">Banheiros</span>
+      </div>
+
+      <div class="spec-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C5230" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="9" width="22" height="10" rx="2"/>
+          <path d="M5 9V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/>
+          <circle cx="7" cy="14" r="1" fill="#7C5230"/>
+          <circle cx="17" cy="14" r="1" fill="#7C5230"/>
+        </svg>
+        <span class="spec-val">2</span>
+        <span class="spec-lbl">Vagas</span>
+      </div>
+
+    </div>
+
+    <!-- Description -->
+    <div id="sobre" style="margin-bottom:2.5rem; padding-bottom:2.5rem; border-bottom:1px solid #EDE0D4;">
+      <h2 style="font-family:'Inter',sans-serif; font-size:0.68rem; font-weight:700; color:#7C5230; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.6rem;">
+        <span style="display:inline-block; width:3px; height:1rem; background:#7C5230; border-radius:2px;"></span>
+        SOBRE O IMÓVEL
+      </h2>
+      <p style="color:#3D2B1A; font-size:0.95rem; line-height:1.8; margin-bottom:1rem;">
+        Casa ampla e bem distribuída em condomínio fechado, com jardim na entrada, piscina, espaço gourmet com banheiro de apoio e garagem coberta para 2 carros.
+      </p>
+      <p style="color:#3D2B1A; font-size:0.95rem; line-height:1.8; margin-bottom:1rem;">
+        <strong style="color:#1E0F06; font-weight:600;">Piso Térreo</strong> — Varandas na frente e no fundo, living com ótima ventilação, jardim interno sob escada em madeira, um quarto, banheiro social, cozinha com copa, despensa e armários planejados. Conta ainda com lavanderia e dependências completas.
+      </p>
+      <p style="color:#3D2B1A; font-size:0.95rem; line-height:1.8; margin-bottom:1rem;">
+        <strong style="color:#1E0F06; font-weight:600;">Piso Superior</strong> — Sala íntima multifuncional, ideal para home office, estudos ou hobbies. Suíte master com closet, banheiro espaçoso e varanda privativa. Duas suítes adicionais com projeto de decoração. O quintal oferece árvores frutíferas e canil.
+      </p>
+      <p style="color:#3D2B1A; font-size:0.95rem; line-height:1.8;">
+        <strong style="color:#1E0F06; font-weight:600;">Condomínio</strong> — Portaria principal com biometria, acesso exclusivo à praia para pedestres, praça com parque infantil e coretos.
+      </p>
+    </div>
+
+    </div><!-- /left col -->
+
+    <!-- ── RIGHT SIDEBAR — CTA Card ── -->
+    <aside style="position:sticky; top:80px;">
+      <div style="background:#fff; border-radius:0.75rem; padding:1.5rem; border:1px solid #EDE0D4; box-shadow:0 2px 12px rgba(124,82,48,0.08), 0 1px 4px rgba(124,82,48,0.05);">
+
+        <!-- Label -->
+        <p style="font-size:0.65rem; color:#9A7860; text-transform:uppercase; letter-spacing:0.1em; font-family:'Inter',sans-serif; font-weight:600; margin-bottom:0.5rem;">VALOR DE VENDA</p>
+
+        <!-- Price -->
+        <p style="font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:#1A0F06; letter-spacing:-0.03em; line-height:1.1; margin-bottom:1.125rem;">R$ 1.680.000</p>
+
+        <!-- Info rows -->
+        <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-family:'Inter',sans-serif;">
+            <span style="color:#6B5040;">Condomínio</span>
+            <span style="color:#3D2B1A; font-weight:500;">R$ 750,00/mês</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; font-family:'Inter',sans-serif;">
+            <span style="color:#6B5040;">IPTU 2025</span>
+            <span style="color:#3D2B1A; font-weight:500;">R$ 266,63/mês</span>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <hr style="border:none; border-top:1px solid #EDE0D4; margin-bottom:1.25rem;">
+
+        <!-- WhatsApp button -->
+        <a
+          href="https://wa.me/5571994016664?text=Ol%C3%A1%21%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20a%20casa%21"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="
+            display:flex; align-items:center; justify-content:center; gap:0.6rem;
+            width:100%; padding:0.8rem; border-radius:0.5rem; margin-bottom:0.625rem;
+            background:#25D366; color:#fff; text-decoration:none;
+            font-family:'Inter',sans-serif; font-weight:600; font-size:0.9rem;
+            box-shadow:0 2px 10px rgba(37,211,102,0.3);
+            transition: background 0.2s ease, transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+          "
+          onmouseover="this.style.background='#1EBE5A'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 16px rgba(37,211,102,0.4)';"
+          onmouseout="this.style.background='#25D366'; this.style.transform=''; this.style.boxShadow='0 2px 10px rgba(37,211,102,0.3)';"
+          onmousedown="this.style.transform='translateY(0)';"
+          onfocus="this.style.outline='2px solid #25D366'; this.style.outlineOffset='3px';"
+          onblur="this.style.outline='none';"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Falar via WhatsApp
+        </a>
+
+        <!-- Phone button -->
+        <a
+          href="tel:+5571994016664"
+          style="
+            display:flex; align-items:center; justify-content:center; gap:0.6rem;
+            width:100%; padding:0.8rem; border-radius:0.5rem; margin-bottom:1rem;
+            background:#fff; color:#C28A5B; text-decoration:none;
+            font-family:'Inter',sans-serif; font-weight:600; font-size:0.9rem;
+            border:1.5px solid #C28A5B;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+          "
+          onmouseover="this.style.background='#FDF6EF'; this.style.transform='translateY(-1px)';"
+          onmouseout="this.style.background='#fff'; this.style.transform='';"
+          onmousedown="this.style.transform='translateY(0)';"
+          onfocus="this.style.outline='2px solid #C28A5B'; this.style.outlineOffset='3px';"
+          onblur="this.style.outline='none';"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.78a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          (71) 99401-6664
+        </a>
+
+        <!-- Footer note -->
+        <p style="font-size:0.75rem; color:#9A7860; font-family:'Inter',sans-serif; text-align:center; line-height:1.5;">
+          Entre em contato para agendar uma visita.<br>Atendimento rápido e personalizado.
+        </p>
+
+      </div>
+    </aside>
+
+    </div><!-- /main-grid -->
+  </main>
+
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer style="border-top:1px solid #EDE0D4; padding:1.25rem 1.5rem; text-align:center; background:#FEFCFA;">
+    <p style="font-size:0.75rem; color:#B09080; font-family:'Inter',sans-serif;">
+      © <span id="yr"></span> Casa G14 — Todos os direitos reservados.
+    </p>
+  </footer>
+
+
+  <!-- ══════════════════════════════════════
+       MOBILE CTA BAR (≤900px only)
+  ══════════════════════════════════════ -->
+  <div id="mobile-cta-bar" role="complementary" aria-label="Contato rápido">
+    <div class="mob-price">
+      <div class="mob-price-label">Venda</div>
+      <div class="mob-price-val">R$ 1.680.000</div>
+    </div>
+    <a
+      href="https://wa.me/5571994016664?text=Ol%C3%A1%21%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20a%20casa%21"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mob-wa-btn"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Falar via WhatsApp
+    </a>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       FLOATING WHATSAPP BUTTON
+  ══════════════════════════════════════ -->
+  <a
+    href="https://wa.me/5571994016664?text=Ol%C3%A1%21%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20a%20casa%21"
+    target="_blank"
+    rel="noopener noreferrer"
+    id="wa-float"
+    aria-label="Chamar no WhatsApp"
+    style="
+      position:fixed; bottom:1.5rem; right:1.5rem; z-index:1000;
+      width:56px; height:56px; border-radius:50%;
+      background:#25D366;
+      display:flex; align-items:center; justify-content:center;
+      text-decoration:none;
+      box-shadow: 0 4px 16px rgba(37,211,102,0.45), 0 1px 4px rgba(0,0,0,0.18);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+    "
+    onmouseover="this.style.transform='scale(1.12)'; this.style.boxShadow='0 6px 24px rgba(37,211,102,0.55), 0 2px 8px rgba(0,0,0,0.22)';"
+    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 16px rgba(37,211,102,0.45), 0 1px 4px rgba(0,0,0,0.18)';"
+    onfocus="this.style.outline='3px solid #25D366'; this.style.outlineOffset='3px';"
+    onblur="this.style.outline='none';"
+  >
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+
+
+  <script>
+    // ── Year ──
+    document.getElementById('yr').textContent = new Date().getFullYear();
+
+    // ── Mobile menu ──
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    hamburger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('open');
+      hamburger.setAttribute('aria-expanded', isOpen);
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    }));
+
+    // ── Share ──
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      try { await navigator.share({ title: 'Casa G14', url: window.location.href }); }
+      catch { await navigator.clipboard.writeText(window.location.href); alert('Link copiado!'); }
+    });
+  </script>
+
+</body>
+</html>
